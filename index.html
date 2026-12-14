@@ -112,7 +112,7 @@ const mtx=(y,m)=>S.tx.filter(t=>t.d.startsWith(y+'-'+pad(m+1)+'-'));
 const now0=new Date();let view={y:now0.getFullYear(),m:now0.getMonth()};
 let cat='an',ed=null,toastT;
 
-function toast(t){const e=$('#ts');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',3200)}
+function toast(t){const e=$('#ts');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',6000)}
 function notify(title,body){toast(title+' '+body);
 if(S.notif&&'Notification' in window&&Notification.permission==='granted'){
 const o={body,icon:'icon-192.png'};
@@ -156,12 +156,12 @@ $('#nh').textContent=ok?'Thông báo hiện khi chi tiêu vượt tháng trướ
 
 /* kiểm tra cảnh báo sau khi thêm khoản chi */
 function check(){const n=new Date(),ym=n.getFullYear()+'-'+pad(n.getMonth()+1),py=n.getMonth()?n.getFullYear():n.getFullYear()-1,pm=n.getMonth()?n.getMonth()-1:11;
-const tc=sum(mtx(n.getFullYear(),n.getMonth())),tp=sum(mtx(py,pm)),f=S.fired||(S.fired={});
-if(S.budget>0){if(tc>=S.budget&&!f[ym+'b100']){f[ym+'b100']=1;notify('Vượt ngân sách','Bạn đã chi '+vnd(tc)+', vượt ngân sách '+vnd(S.budget)+'.')}
-else if(tc>=S.budget*.8&&tc<S.budget&&!f[ym+'b80']){f[ym+'b80']=1;notify('Sắp hết ngân sách','Bạn đã dùng '+Math.round(tc/S.budget*100)+'% ngân sách tháng này.')}}
-if(tp>0&&tc>tp&&!f[ym+'p']){f[ym+'p']=1;notify('Chi tiêu tăng','Tháng này bạn đã chi nhiều hơn cả tháng trước ('+vnd(tc)+' so với '+vnd(tp)+').')}
-else{const st=stats();if(st.isCur&&st.sp>0&&st.tc>st.sp*1.2&&!f[ym+'s']){f[ym+'s']=1;notify('Chi tiêu đang tăng','Bạn tiêu nhiều hơn '+Math.round((st.tc/st.sp-1)*100)+'% so với cùng kỳ tháng trước.')}}
-save()}
+const tc=sum(mtx(n.getFullYear(),n.getMonth())),tp=sum(mtx(py,pm)),f=S.fired||(S.fired={}),al=[];
+if(S.budget>0){if(tc>=S.budget)al.push('Vượt ngân sách: đã chi '+vnd(tc)+' / '+vnd(S.budget)+'.');
+else if(tc>=S.budget*.8&&!f[ym+'b80']){f[ym+'b80']=1;al.push('Đã dùng '+Math.round(tc/S.budget*100)+'% ngân sách tháng này.')}}
+if(tp>0&&tc>tp)al.push('Chi tháng này đã vượt cả tháng trước ('+vnd(tc)+' so với '+vnd(tp)+').');
+else{const st=stats();if(st.isCur&&st.sp>0&&st.tc>st.sp*1.2&&!f[ym+'s']){f[ym+'s']=1;al.push('Bạn tiêu nhiều hơn '+Math.round((st.tc/st.sp-1)*100)+'% so với cùng kỳ tháng trước.')}}
+save();if(al.length)notify('Cảnh báo chi tiêu:',al.join(' '));else toast('Đã lưu')}
 
 /* bảng nhập */
 function setCat(id){cat=id;document.querySelectorAll('#cc button').forEach(b=>b.classList.toggle('on',b.dataset.c==id))}
